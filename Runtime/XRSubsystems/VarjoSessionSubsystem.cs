@@ -42,7 +42,6 @@ namespace Varjo.XR
             XRSessionSubsystemDescriptor.RegisterDescriptor(new XRSessionSubsystemDescriptor.Cinfo()
 #endif
             {
-                supportsInstall = false,
                 supportsMatchFrameRate = false,
                 id = VarjoSessionID,
                 providerType = typeof(VarjoSessionProvider),
@@ -64,11 +63,15 @@ namespace Varjo.XR
             { }
 
 
+            // AR Foundation 6.7 deprecates the availability API (CS0618, CS0672). Keep the override for
+            // AR Foundation 5.x and for projects that still call ARSession.CheckAvailability().
+#pragma warning disable CS0618, CS0672
             public override Promise<SessionAvailability> GetAvailabilityAsync()
             {
                 var availability = VarjoMixedReality.IsMRReady() ? (SessionAvailability.Supported | SessionAvailability.Installed) : SessionAvailability.None;
                 return Promise<SessionAvailability>.CreateResolvedPromise(availability);
             }
+#pragma warning restore CS0618, CS0672
 
 
             public override void Start()
